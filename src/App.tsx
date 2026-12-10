@@ -21,16 +21,16 @@ export default function App() {
     try { return window.localStorage.getItem('turkceyolu_onboarding_v1') === 'completed'; }
     catch { return false; }
   });
-  const [learningGoal, setLearningGoal] = useState<LearningGoal>(() => {
-    try { return (window.localStorage.getItem('turkceyolu_goal_v1') as LearningGoal) || 'travel'; }
-    catch { return 'travel'; }
-  });
   const [activeTab, setActiveTab] = useState<ActiveTab>('path');
   const [activeLesson, setActiveLesson] = useState<LessonUnit | null>(null);
   const [selectedLevel, setSelectedLevel] = useState<CefrLevel>(() => {
     const firstIncomplete = TOMER_CURRICULUM.find(
       (u) => !loadProgress().completedUnitIds.includes(u.id)
     );
+    try {
+      const savedLevel = window.localStorage.getItem('turkceyolu_level_v1');
+      if (savedLevel === 'A1' || savedLevel === 'A2' || savedLevel === 'B1') return savedLevel;
+    } catch { /* Use the first available level when storage is unavailable. */ }
     return firstIncomplete?.level ?? 'A1';
   });
 
@@ -49,7 +49,6 @@ export default function App() {
   const nextRecommendedUnit = useMemo(() => {
     if (!onboardingCompleted) {
     return <Onboarding onComplete={(goal, level) => {
-      setLearningGoal(goal);
       setSelectedLevel(level);
       try {
         window.localStorage.setItem('turkceyolu_onboarding_v1', 'completed');

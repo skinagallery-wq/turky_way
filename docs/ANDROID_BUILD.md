@@ -5,6 +5,7 @@
 ## پیش‌نیازها
 
 - Node.js 22 یا بالاتر
+- Bun (برای هماهنگی با فایل قفل فعلی پروژه)
 - Android Studio نسخه 2025.2.1 یا بالاتر
 - Android SDK و ابزارهای Platform Tools و Build Tools
 
@@ -13,19 +14,19 @@
 از پوشه اصلی پروژه اجرا کنید:
 
 ```powershell
-npm install
-npm run build
-npm run android:add
-npm run android:sync
-npm run android:open
+bun install
+bun run build
+bun run android:add
+bun run android:sync
+bun run android:open
 ```
 
-اگر پوشه `android` از قبل ساخته شده است، دستور `npm run android:add` را دوباره اجرا نکنید.
+دستور `bun install` فایل `bun.lock` را با وابستگی‌های جدید Capacitor هماهنگ می‌کند. اگر پوشه `android` از قبل ساخته شده است، دستور `bun run android:add` را دوباره اجرا نکنید.
 
 ## ساخت و تست
 
-- برای اجرای برنامه روی گوشی متصل یا شبیه‌ساز: `npm run android:run`
-- برای به‌روزرسانی فایل‌های وب داخل پروژه اندروید پس از هر تغییر: `npm run android:build`
+- برای اجرای برنامه روی گوشی متصل یا شبیه‌ساز: `bun run android:run`
+- برای به‌روزرسانی فایل‌های وب داخل پروژه اندروید پس از هر تغییر: `bun run android:build`
 - برای ساخت APK آزمایشی، پروژه `android` را در Android Studio باز کنید و از منوی **Build > Build Bundle(s) / APK(s) > Build APK(s)** استفاده کنید.
 - برای انتشار در فروشگاه‌ها، پس از تست و تنظیم امضای انتشار، فایل AAB یا APK امضاشده بسازید.
 

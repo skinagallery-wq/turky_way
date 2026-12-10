@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ArrowLeft, BriefcaseBusiness, GraduationCap, Heart, Plane, Sparkles } from 'lucide-react';
 
 export type LearningGoal = 'travel' | 'relocation' | 'work' | 'study' | 'general';

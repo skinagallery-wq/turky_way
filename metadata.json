@@ -1,0 +1,6 @@
+{
+  "name": "TürkçeYolu",
+  "description": "Interactive Turkish TÖMER exam preparation platform with a 3D perspective learning path, suffix grammar lab, and CEFR mock exams.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -11,11 +11,20 @@ import { LessonRunner } from './components/LessonRunner';
 import { GrammarLab } from './components/GrammarLab';
 import { VocabularyDeck } from './components/VocabularyDeck';
 import { TomerExamCenter } from './components/TomerExamCenter';
+import { Onboarding, LearningGoal } from './components/Onboarding';
 
 type ActiveTab = 'path' | 'grammar' | 'vocab' | 'exam';
 
 export default function App() {
   const [progress, setProgress] = useState<UserProgressState>(() => loadProgress());
+  const [onboardingCompleted, setOnboardingCompleted] = useState(() => {
+    try { return window.localStorage.getItem('turkceyolu_onboarding_v1') === 'completed'; }
+    catch { return false; }
+  });
+  const [learningGoal, setLearningGoal] = useState<LearningGoal>(() => {
+    try { return (window.localStorage.getItem('turkceyolu_goal_v1') as LearningGoal) || 'travel'; }
+    catch { return 'travel'; }
+  });
   const [activeTab, setActiveTab] = useState<ActiveTab>('path');
   const [activeLesson, setActiveLesson] = useState<LessonUnit | null>(null);
   const [selectedLevel, setSelectedLevel] = useState<CefrLevel>(() => {
@@ -38,7 +47,20 @@ export default function App() {
   }, [lang, isFa]);
 
   const nextRecommendedUnit = useMemo(() => {
-    return (
+    if (!onboardingCompleted) {
+    return <Onboarding onComplete={(goal, level) => {
+      setLearningGoal(goal);
+      setSelectedLevel(level);
+      try {
+        window.localStorage.setItem('turkceyolu_onboarding_v1', 'completed');
+        window.localStorage.setItem('turkceyolu_goal_v1', goal);
+        window.localStorage.setItem('turkceyolu_level_v1', level);
+      } catch { /* Continue without persistent storage if unavailable. */ }
+      setOnboardingCompleted(true);
+    }} />;
+  }
+
+  return (
       TOMER_CURRICULUM.find((u) => !progress.completedUnitIds.includes(u.id)) ??
       TOMER_CURRICULUM[0]
     );

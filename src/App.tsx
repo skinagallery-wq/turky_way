@@ -11,7 +11,7 @@ import { LessonRunner } from './components/LessonRunner';
 import { GrammarLab } from './components/GrammarLab';
 import { VocabularyDeck } from './components/VocabularyDeck';
 import { TomerExamCenter } from './components/TomerExamCenter';
-import { Onboarding, LearningGoal } from './components/Onboarding';
+import { Onboarding } from './components/Onboarding';
 
 type ActiveTab = 'path' | 'grammar' | 'vocab' | 'exam';
 
@@ -47,19 +47,7 @@ export default function App() {
   }, [lang, isFa]);
 
   const nextRecommendedUnit = useMemo(() => {
-    if (!onboardingCompleted) {
-    return <Onboarding onComplete={(goal, level) => {
-      setSelectedLevel(level);
-      try {
-        window.localStorage.setItem('turkceyolu_onboarding_v1', 'completed');
-        window.localStorage.setItem('turkceyolu_goal_v1', goal);
-        window.localStorage.setItem('turkceyolu_level_v1', level);
-      } catch { /* Continue without persistent storage if unavailable. */ }
-      setOnboardingCompleted(true);
-    }} />;
-  }
-
-  return (
+    return (
       TOMER_CURRICULUM.find((u) => !progress.completedUnitIds.includes(u.id)) ??
       TOMER_CURRICULUM[0]
     );
@@ -149,6 +137,18 @@ export default function App() {
         { id: 'vocab', label: 'Vocabulary', mobileLabel: 'Vocab' },
         { id: 'exam', label: 'TÖMER Exam', mobileLabel: 'Exam' }
       ];
+
+  if (!onboardingCompleted) {
+    return <Onboarding onComplete={(goal, level) => {
+      setSelectedLevel(level);
+      try {
+        window.localStorage.setItem('turkceyolu_onboarding_v1', 'completed');
+        window.localStorage.setItem('turkceyolu_goal_v1', goal);
+        window.localStorage.setItem('turkceyolu_level_v1', level);
+      } catch { /* Continue without persistent storage if unavailable. */ }
+      setOnboardingCompleted(true);
+    }} />;
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">

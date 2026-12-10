@@ -1,3 +1,4 @@
+import React, { useState } from 'react';
 import { ArrowLeft, BriefcaseBusiness, GraduationCap, Heart, Plane, Sparkles } from 'lucide-react';
 
 export type LearningGoal = 'travel' | 'relocation' | 'work' | 'study' | 'general';
@@ -96,4 +97,3 @@ export function Onboarding({ onComplete }: Props) {
   );
 }
 
-import React, { useState } from 'react';

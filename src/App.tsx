@@ -11,17 +11,26 @@ import { LessonRunner } from './components/LessonRunner';
 import { GrammarLab } from './components/GrammarLab';
 import { VocabularyDeck } from './components/VocabularyDeck';
 import { TomerExamCenter } from './components/TomerExamCenter';
+import { Onboarding } from './components/Onboarding';
 
 type ActiveTab = 'path' | 'grammar' | 'vocab' | 'exam';
 
 export default function App() {
   const [progress, setProgress] = useState<UserProgressState>(() => loadProgress());
+  const [onboardingCompleted, setOnboardingCompleted] = useState(() => {
+    try { return window.localStorage.getItem('turkceyolu_onboarding_v1') === 'completed'; }
+    catch { return false; }
+  });
   const [activeTab, setActiveTab] = useState<ActiveTab>('path');
   const [activeLesson, setActiveLesson] = useState<LessonUnit | null>(null);
   const [selectedLevel, setSelectedLevel] = useState<CefrLevel>(() => {
     const firstIncomplete = TOMER_CURRICULUM.find(
       (u) => !loadProgress().completedUnitIds.includes(u.id)
     );
+    try {
+      const savedLevel = window.localStorage.getItem('turkceyolu_level_v1');
+      if (savedLevel === 'A1' || savedLevel === 'A2' || savedLevel === 'B1') return savedLevel;
+    } catch { /* Use the first available level when storage is unavailable. */ }
     return firstIncomplete?.level ?? 'A1';
   });
 
@@ -128,6 +137,18 @@ export default function App() {
         { id: 'vocab', label: 'Vocabulary', mobileLabel: 'Vocab' },
         { id: 'exam', label: 'TÖMER Exam', mobileLabel: 'Exam' }
       ];
+
+  if (!onboardingCompleted) {
+    return <Onboarding onComplete={(goal, level) => {
+      setSelectedLevel(level);
+      try {
+        window.localStorage.setItem('turkceyolu_onboarding_v1', 'completed');
+        window.localStorage.setItem('turkceyolu_goal_v1', goal);
+        window.localStorage.setItem('turkceyolu_level_v1', level);
+      } catch { /* Continue without persistent storage if unavailable. */ }
+      setOnboardingCompleted(true);
+    }} />;
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">

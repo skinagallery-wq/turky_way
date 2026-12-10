@@ -70,37 +70,10 @@ jobs:
         run: |
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
             echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > release.keystore
-            cat >> app/build.gradle <<'EOF'
-
-            android {
-                signingConfigs {
-                    release {
-                        storeFile file("../release.keystore")
-                        storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                        keyAlias System.getenv("ANDROID_KEY_ALIAS")
-                        keyPassword System.getenv("ANDROID_KEY_PASSWORD")
-                    }
-                }
-                buildTypes {
-                    release {
-                        signingConfig signingConfigs.release
-                    }
-                }
-            }
-            EOF
+            printf '%s\\n' '' 'android {' '    signingConfigs {' '        release {' '            storeFile file("../release.keystore")' '            storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")' '            keyAlias System.getenv("ANDROID_KEY_ALIAS")' '            keyPassword System.getenv("ANDROID_KEY_PASSWORD")' '        }' '    }' '    buildTypes {' '        release {' '            signingConfig signingConfigs.release' '        }' '    }' '}' >> app/build.gradle
             echo "Using the persistent release signing key."
           else
-            cat >> app/build.gradle <<'EOF'
-
-            // Temporary test signing only. Not a persistent public-release identity.
-            android {
-                buildTypes {
-                    release {
-                        signingConfig signingConfigs.debug
-                    }
-                }
-            }
-            EOF
+            printf '%s\\n' '' '// Temporary test signing only. Not a persistent public-release identity.' 'android {' '    buildTypes {' '        release {' '            signingConfig signingConfigs.debug' '        }' '    }' '}' >> app/build.gradle
             echo "::warning::Release signing secrets are not configured; this APK uses the temporary Android debug certificate."
           fi
 

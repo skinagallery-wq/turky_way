@@ -87,6 +87,13 @@ jobs:
           test -s android/app/build/outputs/apk/debug/app-debug.apk
           test -s android/app/build/outputs/apk/release/app-release.apk
 
+      - name: Inspect release APK permissions and signature
+        run: |
+          echo "=== Declared Android permissions ==="
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump permissions android/app/build/outputs/apk/release/app-release.apk
+          echo "=== APK signature verification ==="
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs android/app/build/outputs/apk/release/app-release.apk
+
       - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:

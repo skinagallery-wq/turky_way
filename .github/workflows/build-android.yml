@@ -60,21 +60,49 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Configure a locally installable release variant
+      - name: Configure APK signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         working-directory: android
         run: |
-          cat >> app/build.gradle <<'EOF'
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > release.keystore
+            cat >> app/build.gradle <<'EOF'
 
-          // Temporary distribution build: signed with this runner's Android debug key.
-          // This is suitable for device testing, not public Play Store release.
-          android {
-              buildTypes {
-                  release {
-                      signingConfig signingConfigs.debug
-                  }
-              }
-          }
-          EOF
+            android {
+                signingConfigs {
+                    release {
+                        storeFile file("../release.keystore")
+                        storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                        keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                        keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                    }
+                }
+                buildTypes {
+                    release {
+                        signingConfig signingConfigs.release
+                    }
+                }
+            }
+            EOF
+            echo "Using the persistent release signing key."
+          else
+            cat >> app/build.gradle <<'EOF'
+
+            // Temporary test signing only. Not a persistent public-release identity.
+            android {
+                buildTypes {
+                    release {
+                        signingConfig signingConfigs.debug
+                    }
+                }
+            }
+            EOF
+            echo "::warning::Release signing secrets are not configured; this APK uses the temporary Android debug certificate."
+          fi
 
       - name: Build APKs
         working-directory: android
